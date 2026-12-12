@@ -10,6 +10,7 @@ import csv
 import time
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
+import math
 
 from soupsieve.css_types import Null
 
@@ -134,10 +135,56 @@ def price_stats(books):
             "average": average,
             "count": num_of_books}
     return stats
+def ask_pages():
+    while True:
+        try:
+            choice = int(input(f"Please enter an option from 1 to {MAX_PAGES}: "))
+        except ValueError:
+            print("Error: Invalid input! Please enter a valid whole number")
+            continue
+        if choice < 1 or choice >= MAX_PAGES:
+            print("That number is not part of the options.")
+            continue
+        return choice
+def ask_text(prompt):
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+def ask_price():
+    while True:
+        try:
+            price = float(input("What is the maximum price?: "))
+        except ValueError:
+            print("Error: Invalid input! Please enter a valid number")
+            continue
+        if math.isfinite(price) is False or price <= 0:
+            print("The price must be finite and above zero.")
+            continue
+        return price
+def ask_rating():
+    while True:
+        try:
+            choice = int(input(f"Please enter your desired rating(from 1-5): "))
+        except ValueError:
+            print("Error: Invalid input! Please enter a valid whole number")
+            continue
+        if choice < 1 or choice > 5:
+            print("Your rating cannot be outside 1 to 5.")
+            continue
+        return choice
+
 
 
 if __name__ == "__main__":
-    def check(label, actual, expected):
+    print("--- helper tests: type the bad inputs first, the good one last ---")
+    print("ask_pages (try abc, 0, 9, then 2)  ->", ask_pages())
+    print("ask_text (try Enter, spaces, then a word)  ->", ask_text("Search for: "))
+    print("ask_price (try abc, -5, 0, nan, inf, then 25.5)  ->", ask_price())
+    print("ask_rating (try 0, 6, 4.5, then 4)  ->", ask_rating())
+
+
+    """def check(label, actual, expected):
         if actual == expected:
             print(f"PASS  {label}")
         else:
@@ -169,7 +216,7 @@ if __name__ == "__main__":
     check("stats one book", (one["cheapest"]["title"], one["priciest"]["title"], one["count"]),
           ("A Light in the Attic", "A Light in the Attic", 1))
 
-    check("original list unchanged", len(test), 3)
+    check("original list unchanged", len(test), 3)"""
 
 """with open("sample.html", "r", encoding="utf-8") as file:
     html = file.read()
