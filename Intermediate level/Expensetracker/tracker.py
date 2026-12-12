@@ -24,8 +24,6 @@ def add_expense(expenses, amount, category, description):
     expenses.append(expense)
 def delete_expense(expenses, index):
     expenses.pop(index)
-
-
 def total_spent(expenses):
     total = 0
     if not expenses:
@@ -33,8 +31,6 @@ def total_spent(expenses):
     for item in expenses:
         total += item["amount"]
     return total
-
-
 def totals_by_category(expenses):
     total = {}
     for item in expenses:
@@ -42,22 +38,16 @@ def totals_by_category(expenses):
         amount = item["amount"]
         total[category] = total.get(category, 0) + amount
     return total
-
-
 def filter_by_category(expenses, category):
     pile = []
     for item in expenses:
         if category == item["category"]:
             pile.append(item)
     return pile
-
-
 def  save_expenses(expenses):
     file_path = EXPENSES_FILE
     with open(file = file_path, mode = "w") as file:
         json.dump(expenses, file)
-
-
 def load_expenses():
     try:
         file_path = EXPENSES_FILE
@@ -70,8 +60,6 @@ def load_expenses():
         return []
     except json.JSONDecodeError:
         return []
-
-
 def ask_amount():
     while True:
         amount = input("Please enter the amount: ").strip()
@@ -84,8 +72,6 @@ def ask_amount():
             print("Input must be greater than 0")
             continue
         return amount
-
-
 def ask_description():
     while True:
         description = input("Please enter the description: ").strip()
@@ -93,9 +79,6 @@ def ask_description():
             print("Description cannot be empty, please input a valid description!")
             continue
         return description
-
-
-
 def choose_category():
     for number, name in enumerate(CATEGORIES, start = 1):
         print(f"{number}. {name}")
@@ -109,9 +92,6 @@ def choose_category():
             print("That number is not part of the options.")
             continue
         return CATEGORIES[choice - 1]
-
-
-
 def ask_index(expenses):
     if not expenses:
         print("Expenses cannot be empty.")
@@ -129,18 +109,12 @@ def ask_index(expenses):
         print("Error: Invalid input! Please enter a valid whole number.")
         return None
     return index - 1
-
-
 def show_expenses(expenses):
     if not expenses:
         print("No expenses recorded yet")
         return
     for number, expense in enumerate(expenses, start = 1):
         print(f"{number} | {expense["date"]} | {expense["category"]} | {expense["description"]} | {CURRENCY}{expense["amount"]:,.2f}")
-
-
-
-
 def show_totals(expenses):
     if not expenses:
         print("No expenses recorded yet")
@@ -149,9 +123,6 @@ def show_totals(expenses):
     for category, amount in totals.items():
         print(f"{category}: {CURRENCY}{amount:,.2f}")
     print(f"Total: {CURRENCY}{total_spent(expenses):,.2f}")
-
-
-
 def spending_this_month(expenses):
     today_month = date.today().isoformat()[:7]
     total = 0
@@ -159,7 +130,6 @@ def spending_this_month(expenses):
         if expense["date"][:7] == today_month:
             total += expense["amount"]
     return total
-
 def main():
     expenses = load_expenses()
     while True:

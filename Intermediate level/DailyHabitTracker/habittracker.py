@@ -139,6 +139,7 @@ def show_streaks(habits, today):
         else:
             word = "days"
         print(f"{habit['name']}: {streak} {word}")
+
 def show_week(habits, today):
     if not habits:
         print("No habits yet.")
