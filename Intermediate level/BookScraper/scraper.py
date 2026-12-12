@@ -19,6 +19,7 @@ DELAY_SECONDS = 1
 CSV_FILE = "books.csv"
 MAX_PAGES = 5
 RATING_WORDS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
+CURRENCY = "£"
 
 def fetch_page(url):
     try:
@@ -89,7 +90,7 @@ def scrape_books(pages):
     books = []
     for page in range(1, pages + 1):
         url = PAGE_URL.format(page)
-        print(f"Scraping page {page}")
+        print(f"Scraping page {page}...")
         html  = fetch_page(url)
         if html is None:
             print(f"Page {page} failed.")
@@ -138,11 +139,11 @@ def price_stats(books):
 def ask_pages():
     while True:
         try:
-            choice = int(input(f"Please enter an option from 1 to {MAX_PAGES}: "))
+            choice = int(input(f"How many pages to scrape (1-5)?: "))
         except ValueError:
             print("Error: Invalid input! Please enter a valid whole number")
             continue
-        if choice < 1 or choice >= MAX_PAGES:
+        if choice < 1 or choice > MAX_PAGES:
             print("That number is not part of the options.")
             continue
         return choice
@@ -173,18 +174,115 @@ def ask_rating():
             print("Your rating cannot be outside 1 to 5.")
             continue
         return choice
+def show_books(books):
+    if not books:
+        print("No books yet. Scrape some first.")
+        return
+    for number, book in enumerate(books, start=1):
+        stars = "*" * book["rating"]
+        print(f"{number}. {book['title']} | {CURRENCY}{book['price']:.2f} | {stars} | {book['available']}")
+def show_stats(books):
+    stats = price_stats(books)
+    if stats is None:
+        print("No books yet. Scrape some first.")
+        return
+    cheapest = stats["cheapest"]
+    priciest = stats["priciest"]
+
+    print("**********PRICE STATISTICS**********")
+    print(f"Books: {stats['count']}")
+    print(f"Cheapest: {cheapest['title']} ({CURRENCY}{cheapest['price']:.2f})")
+    print(f"Most expensive: {priciest['title']} ({CURRENCY}{priciest['price']:.2f})")
+    print(f"Average price: {CURRENCY}{stats['average']:.2f}")
+    print("*************************************")
 
 
+
+def main():
+    books = []
+    menu = {1: "Scrape books.",
+            2: "View all books.",
+            3: "Search by title.",
+            4: "Filter by price and rating.",
+            5: "Price statistics.",
+            0: "Quit.",
+            }
+
+    while True:
+        print("**********BOOK SCRAPER**********")
+        for key, value in menu.items():
+            print(f"{key}. {value}")
+        print("*********************************")
+        option = input("Select one: ").strip()
+
+        if option == "1":
+            pages = ask_pages()
+            new_books = scrape_books(pages)
+            if not new_books:
+                print("Nothing was scraped.")
+                continue
+            books = new_books
+            save_csv(books)
+            print(f"Found {len(books)} books. Saved to {CSV_FILE}.")
+        elif option == "2":
+            if not books:
+                print("No books yet. Scrape some first.")
+                continue
+            print("**********ALL BOOKS**********")
+            show_books(books)
+            print("*****************************")
+        elif option == "3":
+            if not books:
+                print("No books yet. Scrape some first.")
+                continue
+            keyword = ask_text("Search for: ")
+            results = search_title(books, keyword)
+            if not results:
+                print(f"No books match '{keyword}'.")
+                continue
+            print("**********RESULTS**********")
+            show_books(results)
+            print("***************************")
+            print(f"{len(results)} books were found.")
+        elif option == "4":
+            if not books:
+                print("No books yet. Scrape some first.")
+                continue
+            price = ask_price()
+            rating = ask_rating()
+            results = filter_books(books, price, rating)
+            if not results:
+                print("No books match those filters.")
+                continue
+            print("**********RESULTS**********")
+            show_books(results)
+            print("***************************")
+            print(f"{len(results)} books were found.")
+        elif option == "5":
+            if not books:
+                print("No books yet. Scrape some first.")
+                continue
+            show_stats(books)
+        elif option == "0":
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid choice.")
 
 if __name__ == "__main__":
+    main()
+
+
+
+
+
+"""if __name__ == "__main__":
     print("--- helper tests: type the bad inputs first, the good one last ---")
     print("ask_pages (try abc, 0, 9, then 2)  ->", ask_pages())
     print("ask_text (try Enter, spaces, then a word)  ->", ask_text("Search for: "))
     print("ask_price (try abc, -5, 0, nan, inf, then 25.5)  ->", ask_price())
-    print("ask_rating (try 0, 6, 4.5, then 4)  ->", ask_rating())
-
-
-    """def check(label, actual, expected):
+    print("ask_rating (try 0, 6, 4.5, then 4)  ->", ask_rating())"""
+"""def check(label, actual, expected):
         if actual == expected:
             print(f"PASS  {label}")
         else:
@@ -217,7 +315,6 @@ if __name__ == "__main__":
           ("A Light in the Attic", "A Light in the Attic", 1))
 
     check("original list unchanged", len(test), 3)"""
-
 """with open("sample.html", "r", encoding="utf-8") as file:
     html = file.read()
     soup = BeautifulSoup(html, "html.parser")
@@ -228,8 +325,6 @@ if __name__ == "__main__":
     print(books[0])
     print(books[-1])
 """
-
-
 """html = fetch_page(PAGE_URL.format(1))
     if html:
         #print(html[:300])
@@ -242,50 +337,3 @@ if __name__ == "__main__":
     else:
         print("Download failed.")
     print(clean_price("abc"))"""
-
-
-"""def main():
-    while True:
-        print("**********BOOK SCRAPER**********")
-        menu = {1: "Scrape books.",
-                2: "View all books.",
-                3: "Search by title.",
-                4: "Filter by price and rating.",
-                5: "Price statistics.",
-                6: "Quit.",
-                 }
-        for key, value in menu.items():
-            print(f"{key}. {value}")
-        print("*********************************")
-
-        option = input("Select one: ")
-
-        if option == "1":
-            num_of_pages = input("How many pages to scrape?: ")
-            
-        elif option == "2":
-            print("**********ALL BOOKS**********")
-            
-            print("*****************************")
-        elif option == "3":
-            search = input("Search for: ")
-            print("**********RESULTS**********")
-            
-            print("***************************")
-        elif option == "4":
-            print("**********RESULTS**********")
-            
-            print("***************************")
-        elif option == "5":
-            choice = input("Select one: ")
-            print("**********PRICE STATISTICS**********")
-            
-            print("*************************************")
-        elif option == "6":
-        print("Goodbye!")
-            break
-        else:
-            print("Invalid choice.")
-
-if __name__ == "__main__":
-    main()"""
