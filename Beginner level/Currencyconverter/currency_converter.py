@@ -31,6 +31,7 @@ def ask_amount():
         return value
 
 def ask_currency(prompt):
+    pass
 
 
 

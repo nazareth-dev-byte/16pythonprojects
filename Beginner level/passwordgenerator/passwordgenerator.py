@@ -47,7 +47,7 @@ if __name__ == "__main__":
     LINE = "*" * 36
     while True:
         try:
-            character_length=int(input("How long do you want your password to be(between 8 and 20)?"))
+            character_length=int(input("How long do you want your password to be(between 8 and 20)?: "))
 
         except ValueError:
              print(LINE)
@@ -57,7 +57,7 @@ if __name__ == "__main__":
 
         if character_length > 20 or character_length < 8:
             print(LINE)
-            print("ERROR CODE: Please enter a number between 8 and 20")
+            print("ERROR CODE: Please enter a number between 8 and 20: ")
             print(LINE)
             continue
 
