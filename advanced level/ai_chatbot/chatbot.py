@@ -34,6 +34,7 @@ def ask_model(history):
         missing.append("AZURE_MODEL")
     if missing:
         print("Missing .env settings:", ", ".join(missing))
+        return None
     try:
         client = OpenAI(base_url=endpoint, api_key=api_key, timeout=30)
         response = client.responses.create(
@@ -74,8 +75,6 @@ def list_saved_chats():
         if chat.endswith(".json"):
             found.append(chat)
     return sorted(found, reverse = True)
-
-
 def is_valid_message(m):
     if not isinstance(m, dict):
         return False
@@ -104,15 +103,183 @@ def load_chat(filename):
             return None
 
     return loaded_chat
-
 def show_help():
-    pass
+    print("/help     show this list")
+    print("/history  show the conversation so far")
+    print("/save     save this chat to a file")
+    print("/load     load a saved chat")
+    print("/reset    clear the conversation")
+    print("/quit     leave the chatbot")
 def show_history(history):
-    pass
+    if not history:
+        print("No messages yet.")
+        return
+    else:
+        role_labels = {"user": "You:", "assistant": "Bot:"}
+        for message in history:
+            label = role_labels.get(message["role"], "Bot:")
+            print(f"{label} {message['content']}")
 def choose_saved_chat():
-    pass
+    names = list_saved_chats()
+    if not names:
+        print("No saved chats yet.")
+        return None
+
+    for number, name in enumerate(names, start=1):
+        print(f"{number}. {name}")
+
+    while True:
+        prompt = input("Enter the chat number(or press Enter to cancel): ").strip()
+        if prompt == "":
+            return None
+        try:
+            number = int(prompt)
+        except ValueError:
+            print("Enter a number.")
+            continue
+        if number < 1 or number > len(names):
+            print(f"Enter a number from 1 to {len(names)}")
+            continue
+        return names[number -1]
+
 def main():
-    pass
+    history = []
+    print("**********CHATBOT**********")
+    print("Type a message and press Enter.")
+    print("Commands: /help /history /save /load /reset /quit")
+    print("***************************")
+
+    while True:
+        text = input("You: ").strip()
+        if not text:
+            continue
+
+
+        user_input = input("Select one(0 to 7): ")
+
+        if user_input == "1":
+            while True:
+                task = input("Please enter the name of the task(or c to cancel): ").strip()
+                if task:
+                    break
+                print("Task name cannot be empty")
+
+            if task.lower() == "c":
+                print("Task not added")
+                continue
+
+            add_task(tasks, task)
+            save_task(tasks)
+            print("Task added!")
+
+        elif user_input == "2":
+            if not tasks:
+                print("No tasks exist yet")
+                continue
+            while True:
+                print("***********ALL TASKS************")
+                show_tasks(tasks)
+                print("********************************")
+
+                index = ask_task_number(tasks)
+                if index is not None:
+                    break
+            if index == "cancel":
+                print("Cancelled")
+                continue
+            set_status(tasks, index, "completed")
+            save_task(tasks)
+            print("********************************")
+            print(f"Task {index + 1} completed")
+
+
+        elif user_input == "3":
+            if not tasks:
+                print("No tasks exist yet")
+                continue
+            while True:
+                print("***********ALL TASKS************")
+                show_tasks(tasks)
+                print("********************************")
+
+                index = ask_task_number(tasks)
+                if index is not None:
+                    break
+            if index == "cancel":
+                print("Cancelled")
+                continue
+            set_status(tasks, index, "cancelled")
+            save_task(tasks)
+            print("********************************")
+            print(f"Task {index + 1} cancelled")
+
+        elif user_input == "4":
+            if not tasks:
+                print("No tasks exist yet")
+                continue
+            while True:
+                print("***********ALL TASKS************")
+                show_tasks(tasks)
+                print("********************************")
+
+                index = ask_task_number(tasks)
+                if index is not None:
+                    break
+            if index == "cancel":
+                print("Cancelled")
+                continue
+
+            confirmation = input("Are you sure y/n?: ").strip()
+            if confirmation.lower() == "y":
+                delete_task(tasks, index)
+                save_task(tasks)
+                print("Task deleted")
+            else:
+                print("Task not deleted")
+            print("********************************")
+
+        elif user_input == "5":
+            if not tasks:
+                print("No tasks exist yet")
+                continue
+            while True:
+                print("***********ALL TASKS************")
+                show_tasks(tasks)
+                print("********************************")
+
+                index = ask_task_number(tasks)
+                if index is not None:
+                    break
+            if index == "cancel":
+                print("Cancelled")
+                continue
+            confirmation = input("Are you sure y/n?: ").strip()
+            if confirmation.lower() == "y":
+                print(f"Current task: {tasks[index]["text"]}")
+                new_text = input("Enter the new task: ").strip()
+                if not new_text:
+                    print("Text can't be empty")
+                    continue
+                edit_task(tasks, index, new_text)
+                save_task(tasks)
+                print(f"Task {index + 1} edited")
+            else:
+                print(f"Task {index + 1} not edited")
+            print("********************************")
+
+
+        elif user_input == "6":
+            print("***********ALL TASKS************")
+            show_tasks(tasks)
+            print("********************************")
+
+        elif user_input == "7":
+            percentage = round(completion_percentage(tasks))
+            print(f"You completed {percentage}% of your tasks.")
+        elif user_input == "0":
+            break
+        else:
+            print("Invalid Choice")
 
 """if __name__ == "__main__":
     history = []
@@ -139,7 +306,7 @@ def main():
     print(trim_history([], 3))
     print(len(trim_history(chat[:2], 5)))"""
 
-if __name__ == "__main__":
+"""if __name__ == "__main__":
     print(list_saved_chats())
     history = [
         {"role": "user", "content": "hi"},
@@ -147,4 +314,45 @@ if __name__ == "__main__":
     ]
     path = save_chat(history)
     print(path)
-    print(list_saved_chats())
+    print(list_saved_chats())"""
+
+"""if __name__ == "__main__":
+    history = [
+        {"role": "user", "content": "hi"},
+        {"role": "assistant", "content": "hello"},
+    ]
+    save_chat(history)
+    newest = list_saved_chats()[0]
+    print(load_chat(newest) == history)
+    print(load_chat("nope.json"))
+
+    bad_json = os.path.join(CHATS_FOLDER, "test_bad_json.json")
+    with open(bad_json, "w", encoding="utf-8") as file:
+        file.write('[{"role": "user", "content": "hi"')
+    print(load_chat("test_bad_json.json"))
+
+    bad_role = os.path.join(CHATS_FOLDER, "test_bad_role.json")
+    with open(bad_role, "w", encoding="utf-8") as file:
+        file.write('[{"role": "robot", "content": "hi"}]')
+    print(load_chat("test_bad_role.json"))
+
+    os.remove(bad_json)
+    os.remove(bad_role)
+
+    print(is_valid_message({"role": "user", "content": "hi"}))
+    print(is_valid_message({"role": "user"}))
+    print(is_valid_message({"role": "robot", "content": "hi"}))
+    print(is_valid_message({"role": "user", "content": "   "}))
+    print(is_valid_message("hello"))"""
+
+"""if __name__ == "__main__":
+    show_help()
+    show_history([])
+    show_history([
+        {"role": "user", "content": "What is a Python list?"},
+        {"role": "assistant", "content": "A list is an ordered collection."},
+    ])"""
+
+if __name__ == "__main__":
+    chosen = choose_saved_chat()
+    print("You chose:", chosen)
